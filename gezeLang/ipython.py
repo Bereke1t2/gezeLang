@@ -32,12 +32,12 @@ from gezeLang.adapter import AdapterRegistry
 _ADAPTERS_DIR = Path(__file__).parent / 'adapters'
 
 try:
-    from IPython.core.magic import Magics, magics_class, line_magic, cell_magic
+    from IPython.core.magic import Magics, magics_class, line_magic, line_cell_magic
 except ImportError:
     Magics = object
     def magics_class(cls): return cls
     def line_magic(f): return f
-    def cell_magic(f): return f
+    def line_cell_magic(f): return f
 
 
 @magics_class
@@ -70,18 +70,14 @@ class GezeLangMagics(Magics):
             print(f"⚠️ Unknown dialect '{lang}'. Available dialects: {', '.join(sorted(available))}")
             return None
 
-    @line_magic
-    def gezelang(self, line):
-        """Execute a single line of GezeLang Ethiopic code.
-        Usage:
-            %gezelang አሳይ('ሰላም ዓለም')
-        """
-        return self._execute_code(line, lang=self.default_lang)
+    @line_cell_magic
+    def gezelang(self, line, cell=None):
+        """Execute GezeLang Ethiopic code inside Jupyter/Colab.
 
-    @cell_magic
-    def gezelang(self, line, cell):
-        """Execute a cell of GezeLang Ethiopic code inside Jupyter/Colab.
-        Options:
+        Line magic runs the rest of the line as code:
+            %gezelang አሳይ('ሰላም ዓለም')
+
+        Cell magic runs the whole cell. Options:
             --lang LANG       Specify Ethiopic dialect (e.g. amharic, tigrinya, geez, gurage)
             -p, --show-python Display transpiled Python code before execution
             -a, --show-ast    Display AST representation
@@ -89,6 +85,11 @@ class GezeLangMagics(Magics):
             --reverse         Reverse transpile Python code in cell to GezeLang
             --no-exec         Transpile only without executing
         """
+        # One method handles both forms: IPython registers magics by method
+        # name, so separate line and cell methods named `gezelang` would clash.
+        if cell is None:
+            return self._execute_code(line, lang=self.default_lang)
+
         parser = argparse.ArgumentParser(prog='%%gezelang', add_help=False)
         parser.add_argument('--lang', default=None, help='Ethiopic dialect')
         parser.add_argument('-p', '--show-python', action='store_true', help='Show generated Python code')
@@ -151,13 +152,15 @@ class GezeLangMagics(Magics):
                 return emitted
 
             if self.shell is not None:
-                res = self.shell.run_cell(emitted, store_history=True, silent=False)
+                # Run the line-preserving translation (not the unparsed code) so
+                # runtime error line numbers match the Ethiopic cell.
+                res = self.shell.run_cell(python_source, store_history=True, silent=False)
                 if not res.success and res.error_in_exec:
                     diag = explain_runtime_exception(res.error_in_exec, '<cell>', source.splitlines())
                     print(diag, file=sys.stderr)
                 return res.result
             else:
-                compiled = compile(emitted, '<cell>', 'exec')
+                compiled = compile(tree, '<cell>', 'exec')
                 exec(compiled, globals())
                 return None
 

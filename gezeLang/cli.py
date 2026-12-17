@@ -355,7 +355,9 @@ def main():
             if args.sourcemap:
                 from gezeLang.sourcemap import SourceMapGenerator
                 generator = SourceMapGenerator(file=out_path.name, source_file=source_path.name)
-                _, smap = generator.generate(source, lang=args.lang)
+                # Write the line-preserving translation the map describes,
+                # not the ast.unparse() output (which has different lines).
+                output_source, smap = generator.generate(source, lang=args.lang)
                 map_path = source_path.with_suffix('.py.map')
                 map_path.write_text(smap.to_json(indent=2), encoding='utf-8')
                 output_source += smap.get_source_mapping_comment(inline=False, map_file=map_path.name)
@@ -366,7 +368,9 @@ def main():
 
         # Execute the generated Python with runtime error source mapping
         try:
-            compiled = compile(output_source, str(source_path), 'exec')
+            # Compile the AST, not output_source: ast.unparse() drops comments
+            # and blank lines, which would shift runtime error line numbers.
+            compiled = compile(tree, str(source_path), 'exec')
             exec(compiled, {'__name__': '__main__'})
         except Exception as runtime_err:
             diag = explain_runtime_exception(runtime_err, str(source_path), source.splitlines())

@@ -92,11 +92,11 @@ class SourceMap:
         return f"data:application/json;charset=utf-8;base64,{b64}"
 
     def get_source_mapping_comment(self, inline: bool = False, map_file: Optional[str] = None) -> str:
-        """Return comment to append to generated file."""
+        """Return comment to append to the generated Python file."""
         if inline:
-            return f"\n//# sourceMappingURL={self.to_data_url()}\n"
+            return f"\n# sourceMappingURL={self.to_data_url()}\n"
         target = map_file or f"{self.file}.map"
-        return f"\n//# sourceMappingURL={target}\n"
+        return f"\n# sourceMappingURL={target}\n"
 
 
 class SourceMapGenerator:

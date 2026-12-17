@@ -260,7 +260,6 @@ static const KwPair pairs_geez[] = {
     {"ወእመ", "elif"},
     {"እስከ", "while"},
     {"ለለ", "for"},
-    {"ውስ Otto", "in"},
     {"ውስተ", "in"},
     {"አግብእ", "return"},
     {"አይድዕ", "print"},

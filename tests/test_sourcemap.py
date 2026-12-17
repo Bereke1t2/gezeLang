@@ -48,7 +48,7 @@ def test_sourcemap_metadata_and_json():
 
     # Comment
     comment = smap.get_source_mapping_comment(inline=False)
-    assert "//# sourceMappingURL=program.py.map" in comment
+    assert "# sourceMappingURL=program.py.map" in comment
 
 
 def test_sourcemap_generation_and_lookup():
@@ -141,7 +141,7 @@ def test_cli_sourcemap_flag(tmp_path):
     assert map_file.exists()
 
     py_content = py_file.read_text(encoding='utf-8')
-    assert "//# sourceMappingURL=test_prog.py.map" in py_content
+    assert "# sourceMappingURL=test_prog.py.map" in py_content
 
     map_content = json.loads(map_file.read_text(encoding='utf-8'))
     assert map_content["version"] == 3

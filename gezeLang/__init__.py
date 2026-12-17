@@ -23,8 +23,11 @@ def transpile(source: str, lang: str = 'amharic') -> str:
 
 def execute(source: str, lang: str = 'amharic') -> None:
     """Transpile and execute Amharic source string."""
-    py_source = transpile(source, lang=lang)
-    exec(compile(py_source, '<gezeLang>', 'exec'), {'__name__': '__main__'})
+    python_source = OromLexer(source, lang=lang).translate()
+    tree = OromParser().parse(python_source, original_source=source)
+    # Compile the AST directly: it keeps the original line numbers,
+    # while ast.unparse() output drops comments and blank lines.
+    exec(compile(tree, '<gezeLang>', 'exec'), {'__name__': '__main__'})
 
 def load_ipython_extension(ipython):
     """Entry point for IPython / Jupyter `%load_ext gezelang`."""
