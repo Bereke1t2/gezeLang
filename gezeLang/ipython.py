@@ -3,7 +3,7 @@ gezeLang IPython & Google Colab Extension
 Enables %%gezelang cell magic and %gezelang line magic for interactive Ethiopic script programming.
 
 Usage in Google Colab / Jupyter Notebooks:
-    !pip install gezeLang
+    !pip install git+https://github.com/Bereke1t2/gezeLang.git
     %load_ext gezelang
     
     %%gezelang

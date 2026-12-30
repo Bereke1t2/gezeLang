@@ -2,7 +2,7 @@
 
 ## Install
 ```bash
-pip install gezeLang
+pip install git+https://github.com/Bereke1t2/gezeLang.git
 # or
 git clone https://github.com/Bereke1t2/gezeLang && cd gezeLang
 ```

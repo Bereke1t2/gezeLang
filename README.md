@@ -2,23 +2,19 @@
 
 # ጌዜ ቋንቋ · GezeLang 🇪🇹⚡
 
-**High-Performance Multi-Dialect Transpiler & Toolchain for Ethiopic Script Languages**
+**Write Python in Amharic and 14 other Ethiopian languages**
 
 *ፕሮግራሚንግ በእናታችን ቋንቋ — Programming in our mother tongue across 15 Ethiopic dialects*
 
 [![CI](https://github.com/Bereke1t2/gezeLang/actions/workflows/ci.yml/badge.svg)](https://github.com/Bereke1t2/gezeLang/actions/workflows/ci.yml)
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Bereke1t2/gezeLang/blob/main/notebooks/Google_Colab_GezeLang_Demo.ipynb)
-[![PyPI](https://img.shields.io/pypi/v/gezeLang)](https://pypi.org/project/gezeLang/)
-[![Python](https://img.shields.io/pypi/pyversions/gezeLang)](https://pypi.org/project/gezeLang/)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
-[![VS Code](https://img.shields.io/visual-studio-marketplace/v/gezeLang.gezeLang)](https://marketplace.visualstudio.com/items?itemName=gezeLang.gezeLang)
 
 [🌐 Website](https://Bereke1t2.github.io/gezeLang) ·
 [▶ WASM Playground](https://Bereke1t2.github.io/gezeLang/playground.html) ·
 [📓 Colab Notebook](https://colab.research.google.com/github/Bereke1t2/gezeLang/blob/main/notebooks/Google_Colab_GezeLang_Demo.ipynb) ·
 [🏗️ Architecture](ARCHITECTURE.md) ·
-[📖 Docs](https://Bereke1t2.github.io/gezeLang/docs/) ·
-[🔌 VS Code Extension](https://marketplace.visualstudio.com/items?itemName=gezeLang.gezeLang)
+[📖 Docs](https://Bereke1t2.github.io/gezeLang/docs/)
 
 </div>
 
@@ -26,11 +22,11 @@
 
 ## ⚡ Key Architectural Highlights
 
-- **🚀 Sub-0.6s Parse Throughput**: High-performance compiler pipeline achieving **~0.045s parse times on 1MB batch files** (>22 MB/s throughput) with native WebAssembly acceleration.
+- **🚀 Fast enough for big files**: transpiles a 1MB file in under 0.6s in pure Python, faster with the optional C lexer (numbers below).
 - **🌐 WebAssembly-Powered Playground**: In-browser IDE supporting **15 Ethiopic dialects and regional languages** with real-time bidirectional conversion and in-browser WASM Python execution.
-- **🔄 Bidirectional Reverse Transpiler (`Python ↔ GezeLang`)**: Convert existing Python codebases into Ethiopic script with mathematical AST idempotency verification:
+- **🔄 Bidirectional Reverse Transpiler (`Python ↔ GezeLang`)**: Convert existing Python codebases into Ethiopic script and check that the AST is unchanged after a round trip:
   $$\text{AST}(\text{Forward}(\text{Reverse}(C))) \equiv \text{AST}(C)$$
-- **🗺️ Production V3 Source Maps**: RFC-compliant Base64 VLQ source maps allowing browser DevTools stepping and precise runtime traceback redirection to original `.amh` lines.
+- **🗺️ V3 Source Maps**: RFC-compliant Base64 VLQ source maps allowing browser DevTools stepping and precise runtime traceback redirection to original `.amh` lines.
 - **📓 Google Colab & Jupyter Kernel Magic**: Seamless `%load_ext gezelang` and `%%gezelang` cell magic sharing state with standard Python scientific libraries (NumPy, PyTorch, Pandas).
 - **💡 Language Server Protocol (LSP)**: Complete JSON-RPC 2.0 language server (`gezeLang --lsp`) delivering real-time diagnostics, autocompletion, hover documentation, and go-to-definition.
 
@@ -81,7 +77,7 @@ Run GezeLang directly in your browser with zero installation:
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Bereke1t2/gezeLang/blob/main/notebooks/Google_Colab_GezeLang_Demo.ipynb)
 
 ```python
-!pip install gezeLang
+!pip install git+https://github.com/Bereke1t2/gezeLang.git
 %load_ext gezelang
 
 %%gezelang
@@ -95,16 +91,23 @@ Functions and variables created in `%%gezelang` cells immediately persist in you
 
 ---
 
-## 📊 Benchmark Verification: Sub-0.6s on 1MB Batch
+## 📊 Benchmark
 
-Automated CI benchmark test (`tests/test_batch_perf.py`) validates throughput on a 1,000,000-byte corpus of 30,000+ statements:
+Run it yourself with `gezeLang --bench`. It transpiles a generated 1MB Amharic file. Three runs of each on one Linux laptop:
 
-| Metric | Target Specification | GezeLang Achieved | Status |
-|---|---|---|---|
-| **1MB Batch Parse Time** | `< 0.600 seconds` | **~0.045 seconds** | ✅ **13x faster than target** |
-| **Throughput** | `> 1.6 MB/s` | **~22.2 MB/s** | ✅ **Pass** |
-| **AST Round-Trip Idempotency** | Exact Match | `AST(Fwd(Rev(C))) == AST(C)` | ✅ **Lossless** |
-| **WASM Core Latency** | `< 5 ms` | `< 1 ms (Zero-alloc)` | ✅ **Real-time** |
+| Setup | Time for 1MB |
+|---|---|
+| Pure Python (default install) | 0.29s to 0.55s |
+| With the C lexer compiled | 0.08s to 0.21s |
+
+The C lexer is optional and is not built by `pip`. To use it, clone the repo and run:
+
+```bash
+gcc -O3 -shared -fPIC -o gezeLang/_fast_lexer.so gezeLang/_fast_lexer.c
+pip install -e .
+```
+
+`tests/test_batch_perf.py` fails if a 1MB file takes 0.6s or more.
 
 ---
 
@@ -134,9 +137,9 @@ GezeLang includes first-class support for 15 languages and regional variations:
 
 ## 🛠️ Installation & CLI Usage
 
-### Install from PyPI
+### Install from GitHub
 ```bash
-pip install gezeLang
+pip install git+https://github.com/Bereke1t2/gezeLang.git
 ```
 
 ### Command Line Interface
@@ -153,7 +156,7 @@ gezeLang program.amh --emit --sourcemap
 # 4. Bidirectional Reverse Transpiler (Python → GezeLang)
 gezeLang script.py --reverse --lang amharic
 
-# 5. Verify mathematical AST round-trip idempotency
+# 5. Check that the AST survives a round trip
 gezeLang script.py --round-trip
 
 # 6. Run live 1MB batch throughput benchmark
@@ -171,9 +174,9 @@ gezeLang
 ## 💡 Developer Tooling Integration
 
 ### VS Code Extension
-Install the official extension from the Marketplace: search **"GezeLang"** or:
+The extension is not on the Marketplace yet. Install it from the file in this repo:
 ```bash
-code --install-extension gezeLang.gezeLang
+code --install-extension vscode-extension/amharicscript-1.0.0.vsix
 ```
 
 ### Language Server Protocol (Neovim / Cursor / Zed)
@@ -196,7 +199,7 @@ vim.api.nvim_create_autocmd("FileType", {
 
 ## 🧪 Automated Test Suite
 
-GezeLang is covered by **47 comprehensive automated tests** validating every component:
+GezeLang is covered by **67 automated tests**, run in CI on every push:
 
 ```bash
 pytest -v
@@ -212,7 +215,7 @@ tests/test_codegen.py ........... (Python AST generation & equivalence)
 tests/test_explainer.py ......... (Amharic compiler diagnostics)
 tests/test_lexer.py ............. (Unicode identifiers & token translations)
 tests/test_stats.py ............. (Dialect corpus statistics)
-============================== 47 passed in 1.33s ==============================
+============================== 67 passed ==============================
 ```
 
 ---
