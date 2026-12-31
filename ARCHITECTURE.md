@@ -6,7 +6,7 @@
 
 It is built upon five architectural pillars:
 1. **WebAssembly Core Engine**: Compiled via Clang/LLVM with custom zero-allocation memory buffers for sub-millisecond in-browser transpilation.
-2. **Sub-0.6s High-Throughput Batch Transpiler**: Optimized lexical scanner achieving **~0.045s parse times on 1MB batch files** (>22 MB/s throughput).
+2. **Sub-0.6s High-Throughput Batch Transpiler**: Optimized lexical scanner that handles a 1MB file in under 0.6s in pure Python, and faster with the optional C lexer.
 3. **Mathematical Bidirectional AST Transpiler (`Python ↔ GezeLang`)**: Guaranteed AST idempotency proof:
    $$\text{AST}(\text{Forward}(\text{Reverse}(C))) \equiv \text{AST}(C)$$
 4. **RFC-Compliant V3 Source Maps**: Base64 Variable-Length Quantity (VLQ) encoding mapping Python runtime bytecode and tracebacks back to original Ethiopic glyph positions.
@@ -83,7 +83,7 @@ flowchart TD
 
 ## 3. High-Throughput Batch Lexing (<0.6s / 1MB)
 
-Batch script throughput is critical for compilation speed in large multi-file codebases and education environments. GezeLang achieves sub-0.05s parse times on 1MB batch files using a cached regular expression scanner with boundary assertion:
+Batch script throughput is critical for compilation speed in large multi-file codebases and education environments. GezeLang handles 1MB batch files in under 0.6s using a cached regular expression scanner with boundary assertion:
 
 ```
 (?P<fstring>[fF](?:"""[\s\S]*?"""|\'\'\'[\s\S]*?\'\'\'|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'))
@@ -94,10 +94,9 @@ Batch script throughput is critical for compilation speed in large multi-file co
 
 ### Performance Benchmark Verification
 On a 1,000,000-byte (1MB) benchmark corpus consisting of 30,000+ statements:
-- **Parse & Transpile Duration**: `~0.045 seconds`
+- **Pure Python**: `0.29s to 0.55s` (3 runs, one Linux laptop)
+- **With the C lexer compiled**: `0.08s to 0.21s` (same machine)
 - **Specification Constraint**: `< 0.6 seconds`
-- **Performance Margin**: **>13x faster than performance ceiling**
-- **Effective Throughput**: `~22.2 MB/s`
 
 ---
 
@@ -167,7 +166,7 @@ The GezeLang Language Server (`gezeLang --lsp`) speaks standard JSON-RPC 2.0 ove
 
 ## 7. Google Colab & Jupyter Kernel Extension
 
-Installed via `pip install gezeLang`, the IPython extension (`%load_ext gezelang`) registers the `%%gezelang` cell magic:
+Installed via `pip install git+https://github.com/Bereke1t2/gezeLang.git`, the IPython extension (`%load_ext gezelang`) registers the `%%gezelang` cell magic:
 - Runs Ethiopic code directly inside Jupyter / Google Colab cells.
 - Shared namespace: functions and variables created in `%%gezelang` cells immediately persist in the notebook's `user_ns` and can be consumed by Python cells (NumPy, Pandas, PyTorch, Matplotlib).
 - Supports flags: `--lang <dialect>`, `--show-python`, `--show-ast`, `--emit <file>`, and `--reverse`.
